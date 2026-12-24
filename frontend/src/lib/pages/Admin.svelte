@@ -1,6 +1,8 @@
 <script>
   import { ICON_STROKE } from '../utils/iconDefaults.js';
   import { onMount, tick, untrack } from 'svelte';
+  import { prefersReducedMotion } from 'svelte/motion';
+  import { fade } from 'svelte/transition';
   import { currentRoute, navigate } from '../router.js';
   import Input from '../components/Input.svelte';
   import LazyRootView from '../components/LazyRootView.svelte';
@@ -243,11 +245,14 @@
   // Total button count for validation
   const totalButtons = $derived(filteredGroups.reduce((count, group) => count + group.items.length, 0));
 
+  const sectionFade = $derived(
+    prefersReducedMotion.current ? { duration: 0 } : { delay: 120, duration: 160 }
+  );
+
   // The shell stays mounted across sections (#542), so a new section would
   // otherwise open at the previous one's scroll position.
   let adminContentEl = $state(null);
   $effect(() => {
-    void adminComponentKey;
     void activePluginItem?.id;
     untrack(() => {
       if (adminContentEl) adminContentEl.scrollTop = 0;
@@ -438,10 +443,17 @@
       {#if isNestedComponent}
         {@render activeAdminComponent()}
       {:else}
-        <div bind:this={adminContentEl} class="admin-content px-16 py-12 pb-0 flex-1 min-w-0 overflow-y-auto">
-          <div class="min-w-0 pr-0 pl-0">
-            {@render activeAdminComponent()}
-          </div>
+        <div class="admin-sections flex-1 min-w-0 min-h-0">
+          {#key adminComponentKey}
+            <div
+              class="admin-content px-16 py-12 pb-0 min-w-0 overflow-y-auto"
+              transition:fade={sectionFade}
+            >
+              <div class="min-w-0 pr-0 pl-0">
+                {@render activeAdminComponent()}
+              </div>
+            </div>
+          {/key}
         </div>
       {/if}
     {/if}
@@ -450,6 +462,15 @@
 
 
 <style>
+  .admin-sections {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .admin-sections > .admin-content {
+    grid-area: 1 / 1;
+  }
+
   .admin-clear-btn {
     color: var(--ds-icon-subtle);
   }
