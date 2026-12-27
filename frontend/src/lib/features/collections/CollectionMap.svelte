@@ -663,7 +663,7 @@
         collection={currentCollectionName}
         viewName="Map"
         itemCount={collectionStore.collectionTotal}
-          shownCount={collectionStore.loading ? null : backboneItems.length + Object.values(childItemsByParent).flat().length}
+          shownCount={collectionStore.loading || hierarchy.loading ? null : backboneItems.length + Object.values(childItemsByParent).flat().length}
       >
         {#snippet actions()}
           {#if swimlanesAvailable}

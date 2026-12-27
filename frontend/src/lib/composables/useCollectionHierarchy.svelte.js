@@ -625,6 +625,9 @@ export function useCollectionHierarchy({
     get expandedCount() {
       return expanded.size;
     },
+    get loading() {
+      return loadingRoots.size > 0;
+    },
     getChildren,
     hasChildren,
     isExpanded,

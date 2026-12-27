@@ -1168,7 +1168,7 @@
           collection={currentCollectionName === 'Default' ? t('common.default') : currentCollectionName}
           viewName={t('collections.roadmap')}
           itemCount={collectionStore.collectionTotal}
-          shownCount={collectionStore.loading ? null : treeData.length}
+          shownCount={collectionStore.loading || hierarchy.loading ? null : treeData.length}
         >
           {#snippet actions()}
             <div class="relative flex rounded" style="background-color: var(--ctx-surface, var(--ds-background-neutral)); backdrop-filter: var(--ctx-backdrop, none);">
@@ -1399,7 +1399,7 @@
               style="height: 29px; border-bottom: 1px solid var(--ds-border);"
             >
               <span class="text-xs" style="color: var(--ds-text-subtle);">
-                {t('collections.roadmapItems', { count: treeData.length })}
+                {hierarchy.loading ? t('common.loading') : t('collections.roadmapItems', { count: treeData.length })}
               </span>
               <button
                 type="button"
